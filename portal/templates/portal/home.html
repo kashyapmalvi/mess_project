@@ -1,0 +1,109 @@
+{% extends "portal/base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section text-center mb-5">
+    <h1 class="display-5 fw-bold hero-title">
+        Find Your Perfect <span class="text-gradient">Campus Mess</span>
+    </h1>
+    <p class="lead text-muted mt-2">Daily menus, live status & honest ratings — all in one place.</p>
+</section>
+
+<!-- Search -->
+<section class="search-section mb-4">
+    <form method="get" action="{% url 'portal:home' %}" class="row g-3 justify-content-center align-items-center"
+        id="search-form">
+        <div class="col-12 col-md-7">
+            <div class="input-group input-group-lg search-bar">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" class="form-control" placeholder="Search by name, specialty, or vibe..."
+                    value="{{ query }}" id="search-input">
+            </div>
+        </div>
+    </form>
+</section>
+
+<!-- Results Count -->
+{% if query %}
+<div class="mb-3">
+    <span class="badge bg-dark bg-opacity-50 px-3 py-2">
+        <i class="bi bi-funnel"></i> {{ messes|length }} mess{{ messes|length|pluralize:"es" }} found
+    </span>
+</div>
+{% endif %}
+
+<!-- Mess Cards Grid -->
+<section class="row g-4" id="mess-grid">
+    {% for mess in messes %}
+    <div class="col-12 col-sm-6 col-lg-4">
+        <a href="{% url 'portal:detail' mess.id %}" class="text-decoration-none" id="mess-card-{{ mess.id }}">
+            <div class="card mess-card h-100">
+                <div class="card-body">
+                    <!-- Header Row -->
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <span class="mess-emoji">{{ mess.emoji }}</span>
+                            <h5 class="card-title fw-bold mb-0 mt-1">{{ mess.name }}</h5>
+                        </div>
+                        <span class="status-dot {% if mess.is_open %}open{% else %}closed{% endif %}"
+                            title="{% if mess.is_open %}Open Now{% else %}Closed{% endif %}">
+                            <span class="dot"></span>
+                            {% if mess.is_open %}Open{% else %}Closed{% endif %}
+                        </span>
+                    </div>
+
+                    <!-- Rating -->
+                    <div class="mb-2">
+                        <span class="star-rating">
+                            {% for _ in mess.star_info.full %}<i class="bi bi-star-fill"></i>{% endfor %}
+                            {% if mess.star_info.half %}<i class="bi bi-star-half"></i>{% endif %}
+                            {% for _ in mess.star_info.empty %}<i class="bi bi-star"></i>{% endfor %}
+                        </span>
+                        <span class="rating-value">{{ mess.rating }}</span>
+                        {% if mess.rating_count %}
+                        <span class="rating-count">({{ mess.rating_count }} review{{ mess.rating_count|pluralize:"s"
+                            }})</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Specialty -->
+                    <p class="card-text specialty-text">
+                        <i class="bi bi-award"></i> {{ mess.specialty }}
+                    </p>
+
+                    <!-- Price -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="price-badge">{{ mess.price_per_month }}/mo</span>
+                        <span class="type-badge veg">🌿 Veg</span>
+                    </div>
+
+                    <!-- Today's Special (Lunch) -->
+                    <div class="todays-special">
+                        <small class="text-uppercase fw-semibold"><i class="bi bi-clock"></i> Today's Lunch</small>
+                        <p class="mb-0 fw-medium">{{ mess.today_menu.Lunch }}</p>
+                    </div>
+
+                    <!-- Vibe Tags -->
+                    <div class="vibe-tags mt-3">
+                        {% for tag in mess.pros %}
+                        <span class="vibe-tag">{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <div class="empty-state">
+            <i class="bi bi-emoji-frown display-1 text-muted"></i>
+            <h4 class="mt-3 text-muted">No messes found</h4>
+            <p class="text-muted">Try adjusting your search.</p>
+            <a href="{% url 'portal:home' %}" class="btn btn-outline-light">Clear Search</a>
+        </div>
+    </div>
+    {% endfor %}
+</section>
+{% endblock %}

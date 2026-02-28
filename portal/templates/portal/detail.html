@@ -1,0 +1,248 @@
+{% extends "portal/base.html" %}
+
+{% block title %}{{ mess.name }}{% endblock %}
+
+{% block content %}
+<!-- Back Button -->
+<a href="{% url 'portal:home' %}" class="btn btn-back mb-4" id="back-button">
+    <i class="bi bi-arrow-left"></i> Back to All Messes
+</a>
+
+<!-- Success Alert -->
+{% if rated %}
+<div class="alert alert-success-custom mb-4" id="rating-success">
+    <i class="bi bi-check-circle-fill"></i>
+    <strong>Thank you!</strong> Your rating has been submitted and the scores have been updated.
+</div>
+{% endif %}
+
+<!-- Mess Header -->
+<div class="detail-header mb-4">
+    <div class="row align-items-center">
+        <div class="col-auto">
+            <span class="detail-emoji">{{ mess.emoji }}</span>
+        </div>
+        <div class="col">
+            <h1 class="fw-bold mb-1" id="mess-name">{{ mess.name }}</h1>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <span class="status-dot {% if mess.is_open %}open{% else %}closed{% endif %}">
+                    <span class="dot"></span>
+                    {% if mess.is_open %}Open Now{% else %}Closed{% endif %}
+                </span>
+                <span class="text-muted"><i class="bi bi-clock"></i> {{ mess.open_time }} – {{ mess.close_time }}</span>
+                <span class="price-badge-lg">{{ mess.price_per_month }}/mo</span>
+                <span class="type-badge veg">🌿 Veg</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: Menu, Tags & Rating Form -->
+    <div class="col-12 col-lg-7">
+        <!-- Specialty Banner -->
+        <div class="specialty-banner mb-4">
+            <i class="bi bi-award-fill"></i>
+            <span class="fw-semibold">Specialty:</span> {{ mess.specialty }}
+        </div>
+
+        <!-- Today's Menu -->
+        <div class="detail-card mb-4">
+            <h4 class="section-title"><i class="bi bi-calendar-day"></i> Today's Menu</h4>
+            <div class="menu-table">
+                <div class="menu-row">
+                    <div class="menu-label">
+                        <i class="bi bi-sunrise"></i> Breakfast
+                    </div>
+                    <div class="menu-item">{{ mess.today_menu.Breakfast }}</div>
+                </div>
+                <div class="menu-row">
+                    <div class="menu-label">
+                        <i class="bi bi-sun"></i> Lunch
+                    </div>
+                    <div class="menu-item">{{ mess.today_menu.Lunch }}</div>
+                </div>
+                <div class="menu-row">
+                    <div class="menu-label">
+                        <i class="bi bi-moon-stars"></i> Dinner
+                    </div>
+                    <div class="menu-item">{{ mess.today_menu.Dinner }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vibe Tags -->
+        <div class="detail-card mb-4">
+            <h4 class="section-title"><i class="bi bi-tags"></i> The Vibe</h4>
+            <div class="vibe-tags-detail">
+                {% for tag in mess.pros %}
+                <span class="vibe-tag-lg">{{ tag }}</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- ⭐ STUDENT RATING FORM ⭐ -->
+        <div class="detail-card rating-form-card">
+            <h4 class="section-title"><i class="bi bi-pencil-square"></i> Rate This Mess</h4>
+            <p class="text-muted mb-3" style="font-size: 0.9rem;">Share your experience — your rating updates the scores
+                in real time!</p>
+            <form method="post" action="{% url 'portal:rate' mess.id %}" id="rating-form">
+                {% csrf_token %}
+
+                <!-- Taste -->
+                <div class="rate-category mb-3">
+                    <label class="rate-label"><i class="bi bi-emoji-laughing"></i> Taste</label>
+                    <div class="star-select" data-field="taste">
+                        <input type="hidden" name="taste" value="0" id="input-taste">
+                        <i class="bi bi-star star-btn" data-value="1"></i>
+                        <i class="bi bi-star star-btn" data-value="2"></i>
+                        <i class="bi bi-star star-btn" data-value="3"></i>
+                        <i class="bi bi-star star-btn" data-value="4"></i>
+                        <i class="bi bi-star star-btn" data-value="5"></i>
+                    </div>
+                </div>
+
+                <!-- Hygiene -->
+                <div class="rate-category mb-3">
+                    <label class="rate-label"><i class="bi bi-droplet"></i> Hygiene</label>
+                    <div class="star-select" data-field="hygiene">
+                        <input type="hidden" name="hygiene" value="0" id="input-hygiene">
+                        <i class="bi bi-star star-btn" data-value="1"></i>
+                        <i class="bi bi-star star-btn" data-value="2"></i>
+                        <i class="bi bi-star star-btn" data-value="3"></i>
+                        <i class="bi bi-star star-btn" data-value="4"></i>
+                        <i class="bi bi-star star-btn" data-value="5"></i>
+                    </div>
+                </div>
+
+                <!-- Value for Money -->
+                <div class="rate-category mb-3">
+                    <label class="rate-label"><i class="bi bi-wallet2"></i> Value for Money</label>
+                    <div class="star-select" data-field="value_for_money">
+                        <input type="hidden" name="value_for_money" value="0" id="input-value_for_money">
+                        <i class="bi bi-star star-btn" data-value="1"></i>
+                        <i class="bi bi-star star-btn" data-value="2"></i>
+                        <i class="bi bi-star star-btn" data-value="3"></i>
+                        <i class="bi bi-star star-btn" data-value="4"></i>
+                        <i class="bi bi-star star-btn" data-value="5"></i>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-submit-rating w-100 mt-2" id="submit-rating-btn">
+                    <i class="bi bi-send"></i> Submit Rating
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right Column: Ratings -->
+    <div class="col-12 col-lg-5">
+        <div class="detail-card ratings-card">
+            <h4 class="section-title"><i class="bi bi-graph-up"></i> Ratings Breakdown</h4>
+
+            <!-- Overall Rating -->
+            <div class="overall-rating text-center mb-4">
+                <div class="overall-number">{{ mess.rating }}</div>
+                <div class="star-rating star-rating-lg">
+                    {% for star in overall_stars.full %}<i class="bi bi-star-fill"></i>{% endfor %}
+                    {% if overall_stars.half %}<i class="bi bi-star-half"></i>{% endif %}
+                    {% for star in overall_stars.empty %}<i class="bi bi-star"></i>{% endfor %}
+                </div>
+                <small class="text-muted">Overall Rating</small>
+                {% if mess.rating_count %}
+                <div class="mt-1">
+                    <span class="badge bg-dark bg-opacity-50 px-2 py-1" style="font-size: 0.75rem;">
+                        <i class="bi bi-people"></i> {{ mess.rating_count }} student review{{
+                        mess.rating_count|pluralize:"s" }}
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Taste -->
+            <div class="rating-bar-group mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="rating-label"><i class="bi bi-emoji-laughing"></i> Taste</span>
+                    <span class="rating-num">{{ taste_stars.value }}/5</span>
+                </div>
+                <div class="progress rating-progress">
+                    <div class="progress-bar bar-taste" style="width: {{ taste_stars.value|floatformat:0 }}0%"></div>
+                </div>
+            </div>
+
+            <!-- Hygiene -->
+            <div class="rating-bar-group mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="rating-label"><i class="bi bi-droplet"></i> Hygiene</span>
+                    <span class="rating-num">{{ hygiene_stars.value }}/5</span>
+                </div>
+                <div class="progress rating-progress">
+                    <div class="progress-bar bar-hygiene" style="width: {{ hygiene_stars.value|floatformat:0 }}0%">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Value for Money -->
+            <div class="rating-bar-group">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="rating-label"><i class="bi bi-wallet2"></i> Value for Money</span>
+                    <span class="rating-num">{{ value_stars.value }}/5</span>
+                </div>
+                <div class="progress rating-progress">
+                    <div class="progress-bar bar-value" style="width: {{ value_stars.value|floatformat:0 }}0%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Star Selection Script -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.star-select').forEach(function (group) {
+            const field = group.dataset.field;
+            const input = group.querySelector('input[type="hidden"]');
+            const stars = group.querySelectorAll('.star-btn');
+
+            function updateStars(value) {
+                stars.forEach(function (s, i) {
+                    if (i < value) {
+                        s.classList.remove('bi-star');
+                        s.classList.add('bi-star-fill', 'selected');
+                    } else {
+                        s.classList.remove('bi-star-fill', 'selected');
+                        s.classList.add('bi-star');
+                    }
+                });
+            }
+
+            stars.forEach(function (star) {
+                star.addEventListener('click', function () {
+                    const val = parseInt(this.dataset.value);
+                    input.value = val;
+                    updateStars(val);
+                });
+                star.addEventListener('mouseenter', function () {
+                    const val = parseInt(this.dataset.value);
+                    updateStars(val);
+                });
+            });
+
+            group.addEventListener('mouseleave', function () {
+                updateStars(parseInt(input.value));
+            });
+        });
+
+        // Form validation
+        document.getElementById('rating-form').addEventListener('submit', function (e) {
+            const taste = parseInt(document.getElementById('input-taste').value);
+            const hygiene = parseInt(document.getElementById('input-hygiene').value);
+            const value = parseInt(document.getElementById('input-value_for_money').value);
+            if (taste === 0 || hygiene === 0 || value === 0) {
+                e.preventDefault();
+                alert('Please rate all three categories before submitting!');
+            }
+        });
+    });
+</script>
+{% endblock %}
